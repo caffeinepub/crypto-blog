@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Build an Instagram-like app where users upload images; improve overall app performance by adding browser caching and optimizing image loading to reduce perceived load times.",
+  "architectural_notes": [
+    "User-uploaded images should be served with effective browser caching (cache-control/etag) and optimized delivery (compression/resizing, lazy loading) to reduce load times across the app."
+  ],
+  "known_issues": [
+    "Image load times can be slow when navigating through the app; needs caching/performance optimization."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-add-client-side-image-optimization-on-upload-to-reduce-file-size-and-improve-perceived-load-time-across-the-app-e-g-downscale-large-images-before-upload-and-compress-appropriately-while-keeping-acceptable-visual-quality",
+      "title": "Add client-side image optimization on upload to reduce file size and improve perceived load time across the app (e.g., downscale large images before upload and compress appropriately) while keeping acceptable visual quality.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-improve-overall-app-navigation-speed-by-reducing-unnecessary-refetching-and-proactively-fetching-key-data-needed-for-the-next-view-especially-the-feed-after-login-and-user-posts-on-profile-navigation",
+      "title": "Improve overall app navigation speed by reducing unnecessary refetching and proactively fetching key data needed for the next view (especially the feed after login and user posts on profile navigation).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Add browser caching and general performance optimizations (especially for user-uploaded images) to speed up overall app loading.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Enable effective browser caching for all user-uploaded images served from the canister so that revisiting the feed/profile reuses cached images instead of re-downloading them.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Add browser caching and performance optimizations for user-uploaded images",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

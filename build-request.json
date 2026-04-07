@@ -1,0 +1,73 @@
+{
+  "kind": "build_request",
+  "title": "Add browser caching and performance optimizations for user-uploaded images",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Enable effective browser caching for all user-uploaded images served from the canister so that revisiting the feed/profile reuses cached images instead of re-downloading them.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "2) browser caching"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When requesting the same image URL repeatedly, the HTTP response includes caching headers that allow browser caching (e.g., Cache-Control and an ETag or equivalent validator).",
+        "After the first load, subsequent navigations back to the feed/profile show images without re-downloading them (verified via browser Network tab: requests are served from memory/disk cache or return 304 when applicable).",
+        "Caching behavior does not break access to newly uploaded images (new images still appear immediately)."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Add client-side image optimization on upload to reduce file size and improve perceived load time across the app (e.g., downscale large images before upload and compress appropriately) while keeping acceptable visual quality.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "generell die ganze app soll schneller laden alles"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When creating a post or setting a profile picture, large images are resized on the client before upload (with a clearly defined maximum dimension).",
+        "The optimized upload results in noticeably smaller upload payloads for large photos (verified by comparing before/after file sizes in devtools).",
+        "Uploaded images still render correctly in Feed, Post Detail, and Profile views."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Improve overall app navigation speed by reducing unnecessary refetching and proactively fetching key data needed for the next view (especially the feed after login and user posts on profile navigation).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "generell die ganze app soll schneller laden alles"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After login, the feed data is prefetched so the first visit to the feed shows content faster.",
+        "Navigating to a user profile triggers prefetching of that user’s posts/profile data where applicable to reduce loading spinners.",
+        "No infinite refetch loops are introduced; React Query requests remain stable and predictable during navigation."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not edit files in frontend immutable paths (e.g., frontend/src/hooks/useInternetIdentity.ts(x), frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui).",
+    "Backend must remain a single Motoko actor in backend/main.mo; only add migration.mo if a state schema change is required (not expected for caching/perf changes)."
+  ],
+  "nonGoals": [
+    "Do not implement Service Worker / offline caching (user requested browser caching only).",
+    "Do not add third-party CDNs or external storage providers for images."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

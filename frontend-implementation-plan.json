@@ -1,0 +1,69 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Frontend image upload optimization and navigation prefetching",
+  "requirements": [
+    {
+      "id": "REQ-2",
+      "summary": "Optimize images on the client before upload (downscale + compress) for posts and profile pictures while preserving acceptable quality.",
+      "acceptanceCriteria": [
+        "When creating a post or setting a profile picture, large images are resized on the client before upload (with a clearly defined maximum dimension).",
+        "The optimized upload results in noticeably smaller upload payloads for large photos (verified by comparing before/after file sizes in devtools).",
+        "Uploaded images still render correctly in Feed, Post Detail, and Profile views."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/utils/imageOptimization.ts",
+          "operation": "create",
+          "description": "Add a reusable client-side image optimizer utility that: validates image MIME types, downscales to a max dimension (separate presets for post images vs avatars), compresses to a target quality, and returns an optimized File/Blob plus helper metadata (e.g., before/after byte sizes) for debugging."
+        },
+        {
+          "path": "frontend/src/pages/CreatePostPage.tsx",
+          "operation": "modify",
+          "description": "Use the new imageOptimization utility to downscale/compress selected post images before generating previews and before uploading. Ensure the optimized file (not the original) is converted to bytes for upload. Use the blob-storage ExternalBlob (getDirectURL for rendering elsewhere; fromBytes for upload) flow as-is; Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/EditProfileModal.tsx",
+          "operation": "modify",
+          "description": "Integrate client-side optimization for profile picture changes (smaller max dimension than posts, appropriate compression). Continue to upload using blob-storage ExternalBlob.fromBytes(...).withUploadProgress(...) and keep the preview reflecting the optimized image; Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/ProfileSetupModal.tsx",
+          "operation": "modify",
+          "description": "Integrate client-side optimization for the initial profile picture upload so the created profile uses a downscaled/compressed image. Continue to represent the upload payload using blob-storage ExternalBlob.fromBytes(...) for saving the profile; Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Speed up navigation by prefetching feed after login and prefetching user profile/posts before navigating to profiles, while keeping React Query behavior stable.",
+      "acceptanceCriteria": [
+        "After login, the feed data is prefetched so the first visit to the feed shows content faster.",
+        "Navigating to a user profile triggers prefetching of that user’s posts/profile data where applicable to reduce loading spinners.",
+        "No infinite refetch loops are introduced; React Query requests remain stable and predictable during navigation."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add a React Query prefetch helper for user profile data (e.g., usePrefetchUserProfile) that prefetches and caches another user's profile using existing actor capabilities, aligning query keys with useGetUserProfile for cache reuse."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire feed prefetching into the authenticated flow by invoking the existing usePrefetchFeed after login/actor availability and before the feed route is first visited (without adding new routes). Ensure the prefetch runs once per auth/identity change and does not cause refetch loops."
+        },
+        {
+          "path": "frontend/src/components/PostCard.tsx",
+          "operation": "modify",
+          "description": "Before navigating to a creator profile from the feed, proactively prefetch that user’s profile and posts (usePrefetchUserProfile + usePrefetchUserPosts) so CreatorProfilePage renders faster with fewer spinners."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Tune React Query fetch policies where needed to reduce unnecessary refetching during navigation (e.g., adjust refetch-on-focus behavior for feed/profile queries to be less aggressive) while keeping data reasonably fresh and avoiding unstable request patterns."
+        }
+      ]
+    }
+  ]
+}
